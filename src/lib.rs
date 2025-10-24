@@ -239,8 +239,12 @@ pub fn to_gyro_deg(reg: MPU6050_Register_Value, s: &Gyro_Scale_Degrees) -> MPU60
 mod tests {
     use super::*;
 
+    fn test_floating_eq(v1: MPU6050_Value, v2: MPU6050_Value, res: MPU6050_Value) {
+        assert!((v1 - v2).abs() <= res);
+    }
+
     fn test_temp_eq(t1: MPU6050_Value, t2: MPU6050_Value) {
-        assert!((t1 - t2).abs() <= MPU6050_TEMPERATURE_SCALE);
+        test_floating_eq(t1, t2, MPU6050_TEMPERATURE_SCALE);
     }
 
     #[test]
