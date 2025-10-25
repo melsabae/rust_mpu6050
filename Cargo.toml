@@ -4,3 +4,10 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+i2cdev = "0.6.1"
+
+[[bin]]
+name = "mpu6050_test"
+path = "src/mpu6050_test.rs"
+
+
