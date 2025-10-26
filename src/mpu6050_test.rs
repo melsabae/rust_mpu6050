@@ -1,12 +1,10 @@
-use i2cdev::linux::{LinuxI2CDevice,LinuxI2CMessage};
-use i2cdev::core::{I2CTransfer, I2CMessage};
-
-use mpu6050;
+use i2cdev::core::{I2CMessage, I2CTransfer};
+use i2cdev::linux::{LinuxI2CDevice, LinuxI2CMessage};
 
 fn main() -> std::io::Result<()> {
     let mpu6050_addr = 0x68;
-    let mpu6050_begin_reg = Into::<u8>::into(mpu6050::Register::ACCEL_XOUT_H);
-    let mpu6050_end_reg = Into::<u8>::into(mpu6050::Register::GYRO_ZOUT_L);
+    let mpu6050_begin_reg = mpu6050::register_to_u8(mpu6050::Register::ACCEL_XOUT_H);
+    let mpu6050_end_reg = mpu6050::register_to_u8(mpu6050::Register::GYRO_ZOUT_L);
     let length = (mpu6050_end_reg - mpu6050_begin_reg) as usize + 1;
 
     let scale_a = mpu6050::Accel_Scale_Gs::Scale_2G; // default
@@ -27,13 +25,13 @@ fn main() -> std::io::Result<()> {
 
         device.transfer(&mut msgs)?;
 
-        let accel_x = mpu6050::to_reg(&[buf[ 0],buf[ 1]]);
-        let accel_y = mpu6050::to_reg(&[buf[ 2],buf[ 3]]);
-        let accel_z = mpu6050::to_reg(&[buf[ 4],buf[ 5]]);
-        let temp    = mpu6050::to_reg(&[buf[ 6],buf[ 7]]);
-        let gyro_x  = mpu6050::to_reg(&[buf[ 8],buf[ 9]]);
-        let gyro_y  = mpu6050::to_reg(&[buf[10],buf[11]]);
-        let gyro_z  = mpu6050::to_reg(&[buf[12],buf[13]]);
+        let accel_x = mpu6050::to_reg(&[buf[0], buf[1]]);
+        let accel_y = mpu6050::to_reg(&[buf[2], buf[3]]);
+        let accel_z = mpu6050::to_reg(&[buf[4], buf[5]]);
+        let temp = mpu6050::to_reg(&[buf[6], buf[7]]);
+        let gyro_x = mpu6050::to_reg(&[buf[8], buf[9]]);
+        let gyro_y = mpu6050::to_reg(&[buf[10], buf[11]]);
+        let gyro_z = mpu6050::to_reg(&[buf[12], buf[13]]);
 
         let accel_x = mpu6050::to_accel_ms2_assumed_g(accel_x, &scale_a);
         let accel_y = mpu6050::to_accel_ms2_assumed_g(accel_y, &scale_a);
@@ -58,4 +56,3 @@ fn main() -> std::io::Result<()> {
         std::thread::sleep(std::time::Duration::from_millis(500));
     }
 }
-

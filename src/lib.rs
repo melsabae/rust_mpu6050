@@ -1,11 +1,8 @@
 #![allow(non_camel_case_types)]
 use core::mem::size_of;
 
-type Reg_Value = i16;
-type Value = f32;
-
 // this is LSB/Celcius
-const TEMPERATURE_SCALE: Value = 340.0;
+const TEMPERATURE_SCALE: f32 = 340.0;
 
 #[derive(Copy, Clone, Debug)]
 pub enum I2C_Slave {
@@ -78,167 +75,157 @@ pub enum Gyro_Scale_Degrees {
     Scale_2000,
 }
 
-impl From<Accel_Scale_Gs> for Value {
-    fn from(s: Accel_Scale_Gs) -> Self {
-        match s {
-            Accel_Scale_Gs::Scale_2G => 16384.0,
-            Accel_Scale_Gs::Scale_4G => 8192.0,
-            Accel_Scale_Gs::Scale_8G => 4096.0,
-            Accel_Scale_Gs::Scale_16G => 2048.0,
-        }
+pub fn accel_to_scale(s: Accel_Scale_Gs) -> f32 {
+    match s {
+        Accel_Scale_Gs::Scale_2G => 16384.0,
+        Accel_Scale_Gs::Scale_4G => 8192.0,
+        Accel_Scale_Gs::Scale_8G => 4096.0,
+        Accel_Scale_Gs::Scale_16G => 2048.0,
     }
 }
 
-impl From<Accel_Scale_Gs> for u8 {
-    fn from(s: Accel_Scale_Gs) -> Self {
-        match s {
-            Accel_Scale_Gs::Scale_2G => 0,
-            Accel_Scale_Gs::Scale_4G => 1,
-            Accel_Scale_Gs::Scale_8G => 2,
-            Accel_Scale_Gs::Scale_16G => 3,
-        }
+pub fn accel_to_bits(s: Accel_Scale_Gs) -> u8 {
+    match s {
+        Accel_Scale_Gs::Scale_2G => 0,
+        Accel_Scale_Gs::Scale_4G => 1,
+        Accel_Scale_Gs::Scale_8G => 2,
+        Accel_Scale_Gs::Scale_16G => 3,
     }
 }
 
-impl From<Gyro_Scale_Degrees> for Value {
-    fn from(s: Gyro_Scale_Degrees) -> Self {
-        match s {
-            Gyro_Scale_Degrees::Scale_250 => 131.0,
-            Gyro_Scale_Degrees::Scale_500 => 65.5,
-            Gyro_Scale_Degrees::Scale_1000 => 32.8,
-            Gyro_Scale_Degrees::Scale_2000 => 16.4,
-        }
+pub fn gyro_to_scale(s: Gyro_Scale_Degrees) -> f32 {
+    match s {
+        Gyro_Scale_Degrees::Scale_250 => 131.0,
+        Gyro_Scale_Degrees::Scale_500 => 65.5,
+        Gyro_Scale_Degrees::Scale_1000 => 32.8,
+        Gyro_Scale_Degrees::Scale_2000 => 16.4,
     }
 }
 
-impl From<Gyro_Scale_Degrees> for u8 {
-    fn from(s: Gyro_Scale_Degrees) -> Self {
-        match s {
-            Gyro_Scale_Degrees::Scale_250 => 0,
-            Gyro_Scale_Degrees::Scale_500 => 1,
-            Gyro_Scale_Degrees::Scale_1000 => 2,
-            Gyro_Scale_Degrees::Scale_2000 => 3,
-        }
+pub fn gyro_to_bits(s: Gyro_Scale_Degrees) -> u8 {
+    match s {
+        Gyro_Scale_Degrees::Scale_250 => 0,
+        Gyro_Scale_Degrees::Scale_500 => 1,
+        Gyro_Scale_Degrees::Scale_1000 => 2,
+        Gyro_Scale_Degrees::Scale_2000 => 3,
     }
 }
 
-impl From<Register> for u8 {
-    fn from(r: Register) -> Self {
-        match r {
-            Register::SELF_TEST_X => 0x0D,
-            Register::SELF_TEST_Y => 0x0E,
-            Register::SELF_TEST_Z => 0x0F,
-            Register::SELF_TEST_A => 0x10,
-            Register::SMPLRT_DIV => 0x19,
-            Register::CONFIG => 0x1A,
-            Register::GYRO_CONFIG => 0x1B,
-            Register::ACCEL_CONFIG => 0x1C,
-            Register::FIFO_EN => 0x23,
-            Register::I2C_MST_CTRL => 0x24,
-            Register::I2C_SLV_ADDR(s) => match s {
-                I2C_Slave::SLV0 => 0x25,
-                I2C_Slave::SLV1 => 0x28,
-                I2C_Slave::SLV2 => 0x2B,
-                I2C_Slave::SLV3 => 0x2E,
-                I2C_Slave::SLV4 => 0x31,
-            },
-            Register::I2C_SLV_REG(s) => match s {
-                I2C_Slave::SLV0 => 0x26,
-                I2C_Slave::SLV1 => 0x29,
-                I2C_Slave::SLV2 => 0x2C,
-                I2C_Slave::SLV3 => 0x2F,
-                I2C_Slave::SLV4 => 0x32,
-            },
-            Register::I2C_SLV_CTRL(s) => match s {
-                I2C_Slave::SLV0 => 0x27,
-                I2C_Slave::SLV1 => 0x2A,
-                I2C_Slave::SLV2 => 0x2D,
-                I2C_Slave::SLV3 => 0x30,
-                I2C_Slave::SLV4 => 0x34,
-            },
-            Register::I2C_MST_STATUS => 0x36,
-            Register::INT_PIN_CFG => 0x37,
-            Register::INT_ENABLE => 0x38,
-            Register::INT_STATUS => 0x3A,
-            Register::ACCEL_XOUT_H => 0x3B,
-            Register::ACCEL_XOUT_L => 0x3C,
-            Register::ACCEL_YOUT_H => 0x3D,
-            Register::ACCEL_YOUT_L => 0x3E,
-            Register::ACCEL_ZOUT_H => 0x3F,
-            Register::ACCEL_ZOUT_L => 0x40,
-            Register::TEMP_OUT_H => 0x41,
-            Register::TEMP_OUT_L => 0x42,
-            Register::GYRO_XOUT_H => 0x43,
-            Register::GYRO_XOUT_L => 0x44,
-            Register::GYRO_YOUT_H => 0x45,
-            Register::GYRO_YOUT_L => 0x46,
-            Register::GYRO_ZOUT_H => 0x47,
-            Register::GYRO_ZOUT_L => 0x48,
-            Register::EXT_SENS_DATA(n) => match n {
-                0..=23 => 0x49 + n,
-                _ => unimplemented!(),
-            },
-            Register::I2C_SLV_DO(s) => match s {
-                I2C_Slave::SLV0 => 0x63,
-                I2C_Slave::SLV1 => 0x64,
-                I2C_Slave::SLV2 => 0x65,
-                I2C_Slave::SLV3 => 0x66,
-                I2C_Slave::SLV4 => 0x33,
-            },
-            Register::I2C_MST_DELAY_CTRL => 0x67,
-            Register::SIGNAL_PATH_RESET => 0x68,
-            Register::USER_CTRL => 0x6A,
-            Register::PWR_MGMT_1 => 0x6B,
-            Register::PWR_MGMT_2 => 0x6C,
-            Register::FIFO_COUNTH => 0x72,
-            Register::FIFO_COUNTL => 0x73,
-            Register::FIFO_R_W => 0x74,
-            Register::WHO_AM_I => 0x75,
-        }
+pub fn register_to_u8(r: Register) -> u8 {
+    match r {
+        Register::SELF_TEST_X => 0x0D,
+        Register::SELF_TEST_Y => 0x0E,
+        Register::SELF_TEST_Z => 0x0F,
+        Register::SELF_TEST_A => 0x10,
+        Register::SMPLRT_DIV => 0x19,
+        Register::CONFIG => 0x1A,
+        Register::GYRO_CONFIG => 0x1B,
+        Register::ACCEL_CONFIG => 0x1C,
+        Register::FIFO_EN => 0x23,
+        Register::I2C_MST_CTRL => 0x24,
+        Register::I2C_SLV_ADDR(s) => match s {
+            I2C_Slave::SLV0 => 0x25,
+            I2C_Slave::SLV1 => 0x28,
+            I2C_Slave::SLV2 => 0x2B,
+            I2C_Slave::SLV3 => 0x2E,
+            I2C_Slave::SLV4 => 0x31,
+        },
+        Register::I2C_SLV_REG(s) => match s {
+            I2C_Slave::SLV0 => 0x26,
+            I2C_Slave::SLV1 => 0x29,
+            I2C_Slave::SLV2 => 0x2C,
+            I2C_Slave::SLV3 => 0x2F,
+            I2C_Slave::SLV4 => 0x32,
+        },
+        Register::I2C_SLV_CTRL(s) => match s {
+            I2C_Slave::SLV0 => 0x27,
+            I2C_Slave::SLV1 => 0x2A,
+            I2C_Slave::SLV2 => 0x2D,
+            I2C_Slave::SLV3 => 0x30,
+            I2C_Slave::SLV4 => 0x34,
+        },
+        Register::I2C_MST_STATUS => 0x36,
+        Register::INT_PIN_CFG => 0x37,
+        Register::INT_ENABLE => 0x38,
+        Register::INT_STATUS => 0x3A,
+        Register::ACCEL_XOUT_H => 0x3B,
+        Register::ACCEL_XOUT_L => 0x3C,
+        Register::ACCEL_YOUT_H => 0x3D,
+        Register::ACCEL_YOUT_L => 0x3E,
+        Register::ACCEL_ZOUT_H => 0x3F,
+        Register::ACCEL_ZOUT_L => 0x40,
+        Register::TEMP_OUT_H => 0x41,
+        Register::TEMP_OUT_L => 0x42,
+        Register::GYRO_XOUT_H => 0x43,
+        Register::GYRO_XOUT_L => 0x44,
+        Register::GYRO_YOUT_H => 0x45,
+        Register::GYRO_YOUT_L => 0x46,
+        Register::GYRO_ZOUT_H => 0x47,
+        Register::GYRO_ZOUT_L => 0x48,
+        Register::EXT_SENS_DATA(n) => match n {
+            0..=23 => 0x49 + n,
+            _ => unimplemented!(),
+        },
+        Register::I2C_SLV_DO(s) => match s {
+            I2C_Slave::SLV0 => 0x63,
+            I2C_Slave::SLV1 => 0x64,
+            I2C_Slave::SLV2 => 0x65,
+            I2C_Slave::SLV3 => 0x66,
+            I2C_Slave::SLV4 => 0x33,
+        },
+        Register::I2C_MST_DELAY_CTRL => 0x67,
+        Register::SIGNAL_PATH_RESET => 0x68,
+        Register::USER_CTRL => 0x6A,
+        Register::PWR_MGMT_1 => 0x6B,
+        Register::PWR_MGMT_2 => 0x6C,
+        Register::FIFO_COUNTH => 0x72,
+        Register::FIFO_COUNTL => 0x73,
+        Register::FIFO_R_W => 0x74,
+        Register::WHO_AM_I => 0x75,
     }
 }
 
-pub fn to_reg(be_bytes: &[u8; size_of::<Reg_Value>()]) -> Reg_Value {
-    Reg_Value::from_be_bytes(*be_bytes)
+pub fn to_reg(be_bytes: &[u8; size_of::<i16>()]) -> i16 {
+    i16::from_be_bytes(*be_bytes)
 }
 
-pub fn to_celcius(reg: Reg_Value) -> Value {
-    (reg as Value).mul_add(TEMPERATURE_SCALE.recip(), 36.53)
+pub fn to_celcius(reg: i16) -> f32 {
+    (reg as f32).mul_add(TEMPERATURE_SCALE.recip(), 36.53)
 }
 
-pub fn saturating_to_celcius(reg: Reg_Value) -> Value {
+pub fn saturating_to_celcius(reg: i16) -> f32 {
     to_celcius(reg).clamp(-40.0, 85.0)
 }
 
-pub fn to_accel_gs(reg: Reg_Value, s: &Accel_Scale_Gs) -> Value {
-    (reg as Value) / Into::<Value>::into(*s)
+pub fn to_accel_gs(reg: i16, s: &Accel_Scale_Gs) -> f32 {
+    (reg as f32) / accel_to_scale(*s)
 }
 
-pub fn to_accel_ms2(reg: Reg_Value, s: &Accel_Scale_Gs, g: Value) -> Value {
+pub fn to_accel_ms2(reg: i16, s: &Accel_Scale_Gs, g: f32) -> f32 {
     to_accel_gs(reg, s) * g
 }
 
-pub fn to_accel_ms2_assumed_g(reg: Reg_Value, s: &Accel_Scale_Gs) -> Value {
+pub fn to_accel_ms2_assumed_g(reg: i16, s: &Accel_Scale_Gs) -> f32 {
     // ms2 == meters / (second * second)
-    const EARTH_GRAVITY_MS2: Value = 9.80665;
+    const EARTH_GRAVITY_MS2: f32 = 9.80665;
 
     to_accel_ms2(reg, s, EARTH_GRAVITY_MS2)
 }
 
-pub fn to_gyro_deg(reg: Reg_Value, s: &Gyro_Scale_Degrees) -> Value {
-    (reg as Value) / Into::<Value>::into(*s)
+pub fn to_gyro_deg(reg: i16, s: &Gyro_Scale_Degrees) -> f32 {
+    (reg as f32) / gyro_to_scale(*s)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn test_floating_eq(v1: Value, v2: Value, res: Value) {
+    fn test_floating_eq(v1: f32, v2: f32, res: f32) {
         // the values should be so close that essentially they fall within resolution
         assert!((v1 - v2).abs() <= res);
     }
 
-    fn test_temp_eq(t1: Value, t2: Value) {
+    fn test_temp_eq(t1: f32, t2: f32) {
         test_floating_eq(t1, t2, TEMPERATURE_SCALE);
     }
 
@@ -260,10 +247,10 @@ mod tests {
         // mirrors the bytes case above
         test_temp_eq(to_celcius(0), 36.53);
         test_temp_eq(to_celcius(-1), 36.527058);
-        test_temp_eq(to_celcius(Reg_Value::MIN), -59.846474);
+        test_temp_eq(to_celcius(i16::MIN), -59.846474);
         test_temp_eq(to_celcius(10), 36.55941);
         test_temp_eq(to_celcius(10), to_celcius(0) + 10.0 / 340.0);
-        test_temp_eq(to_celcius(Reg_Value::MAX), 132.90353);
+        test_temp_eq(to_celcius(i16::MAX), 132.90353);
     }
 
     #[test]
@@ -277,19 +264,18 @@ mod tests {
 
     #[test]
     fn test_temp_saturating() {
-        test_temp_eq(saturating_to_celcius(Reg_Value::MIN), -40.0);
+        test_temp_eq(saturating_to_celcius(i16::MIN), -40.0);
 
         // these numbers are chosen to produce values slightly outside the sensor range
         test_temp_eq(
             saturating_to_celcius(-26021),
-            saturating_to_celcius(Reg_Value::MIN),
+            saturating_to_celcius(i16::MIN),
         );
         test_temp_eq(
             saturating_to_celcius(16480),
-            saturating_to_celcius(Reg_Value::MAX),
+            saturating_to_celcius(i16::MAX),
         );
 
-        test_temp_eq(saturating_to_celcius(Reg_Value::MAX), 85.0);
+        test_temp_eq(saturating_to_celcius(i16::MAX), 85.0);
     }
 }
-
